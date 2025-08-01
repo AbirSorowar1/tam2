@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WeIT - Premier IT Solutions</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #1A1A2E;
+      color: #E0E7FF;
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    body.dark-mode {
+      background: #0F0F1F;
+      color: #E0E7FF;
+    }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      background: rgba(26, 26, 46, 0.95);
+      padding: 15px 40px;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.3s, padding 0.3s;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo {
+      height: 60px;
+      transition: transform 0.3s, filter 0.3s;
+    }
+
+    .logo:hover {
+      transform: scale(1.15) rotate(5deg);
+      filter: drop-shadow(0 0 15px rgba(138, 43, 226, 0.7));
+    }
+
+    .nav-bar ul {
+      list-style: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-bar ul li {
+      margin-left: 35px;
+    }
+
+    .nav-bar ul li a {
+      color: #E0E7FF;
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 500;
+      transition: color 0.3s, text-shadow 0.3s;
+      position: relative;
+    }
+
+    .nav-bar ul li a::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -5px;
+      left: 0;
+      background: #00FFFF;
+      transition: width 0.3s;
+    }
+
+    .nav-bar ul li a:hover::after {
+      width: 100%;
+    }
+
+    .nav-bar ul li a:hover {
+      color: #00FFFF;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+      animation: neonGlow 1.5s infinite alternate;
+    }
+
+    @keyframes neonGlow {
+      0% { text-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+      100% { text-shadow: 0 0 15px rgba(0, 255, 255, 0.9); }
+    }
+
+    .nav-bar ul li a.active {
+      color: #00FFFF;
+      font-weight: 600;
+    }
+
+    .dark-mode-toggle {
+      background: #8A2BE2;
+      color: #E0E7FF;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 10px rgba(138, 43, 226, 0.6); }
+      50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(138, 43, 226, 0.8); }
+      100% { transform: scale(1); box-shadow: 0 0 10px rgba(138, 43, 226, 0.6); }
+    }
+
+    .dark-mode-toggle::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .dark-mode-toggle:hover::before {
+      left: 100%;
+    }
+
+    .dark-mode-toggle:hover {
+      background: #00FF7F;
+      transform: scale(1.1);
+      box-shadow: 0 0 15px rgba(0, 255, 127, 0.7);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 50px auto;
+      padding: 0 25px;
+    }
+
+    .hero-section {
+      text-align: center;
+      padding: 120px 25px;
+      background: linear-gradient(135deg, rgba(138, 43, 226, 0.3), rgba(0, 255, 255, 0.3));
+      border-radius: 20px;
+      margin-bottom: 50px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+      background-image: url('https://images.unsplash.com/photo-1618477461853-c0c7219e0981?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=80');
+      background-size: cover;
+      background-position: center;
+      background-blend-mode: overlay;
+      animation: glow 3s infinite alternate;
+    }
+
+    @keyframes glow {
+      0% { box-shadow: 0 0 20px rgba(138, 43, 226, 0.5); }
+      100% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.7); }
+    }
+
+    .hero-section:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.8);
+    }
+
+    .hero-section h1 {
+      font-size: 80px;
+      margin-bottom: 25px;
+      background: linear-gradient(to right, #8A2BE2, #00FFFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+      transition: text-shadow 0.3s;
+    }
+
+    .hero-section h1:hover {
+      text-shadow: 0 0 25px rgba(0, 255, 255, 0.9);
+    }
+
+    .hero-section p {
+      font-size: 26px;
+      max-width: 900px;
+      margin: 0 auto 35px;
+      color: #E0E7FF;
+      transition: color 0.3s, transform 0.3s;
+    }
+
+    .hero-section p:hover {
+      color: #00FF7F;
+      transform: translateY(-5px);
+    }
+
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(0, 255, 255, 0.7);
+      border-radius: 50%;
+      animation: float 15s infinite linear;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+      50% { opacity: 0.4; }
+      100% { transform: translateY(-1000px) translateX(200px); opacity: 0; }
+    }
+
+    .section {
+      margin-bottom: 70px;
+      padding: 50px;
+      background: rgba(26, 26, 46, 0.9);
+      border-radius: 15px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      backdrop-filter: blur(8px);
+      transform: translateY(0);
+    }
+
+    .section:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+    }
+
+    body.dark-mode .section {
+      background: rgba(15, 15, 31, 0.9);
+    }
+
+    .section h2 {
+      font-size: 40px;
+      margin-bottom: 25px;
+      color: #E0E7FF;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    .section h2::after {
+      content: '';
+      width: 60px;
+      height: 4px;
+      background: #00FFFF;
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      transition: width 0.3s;
+    }
+
+    .section h2:hover::after {
+      width: 250px;
+    }
+
+    .section h2:hover {
+      color: #00FF7F;
+    }
+
+    .section p, .section ul {
+      font-size: 20px;
+      transition: color 0.3s;
+    }
+
+    .section p:hover, .section ul li:hover {
+      color: #00FF7F;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 18px 40px;
+      background: #8A2BE2;
+      color: #E0E7FF;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      animation: pulse 2s infinite;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      background: #00FF7F;
+      transform: scale(1.1);
+      box-shadow: 0 0 25px rgba(0, 255, 127, 0.8);
+    }
+
+    .project-container, .testimonial-container, .blog-container {
+      padding: 30px;
+      background: rgba(26, 26, 46, 0.9);
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 30px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .project-container:hover, .testimonial-container:hover, .blog-container:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+    }
+
+    body.dark-mode .project-container, body.dark-mode .testimonial-container, body.dark-mode .blog-container {
+      background: rgba(15, 15, 31, 0.9);
+    }
+
+    .project-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      transition: transform 0.3s, filter 0.3s;
+      position: relative;
+    }
+
+    .project-container img:hover {
+      transform: scale(1.2);
+      filter: brightness(1.5) drop-shadow(0 0 10px rgba(0, 255, 255, 0.7));
+    }
+
+    .project-container img::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(0, 255, 255, 0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.5s, height 0.5s;
+      pointer-events: none;
+    }
+
+    .project-container img:hover::after {
+      width: 300px;
+      height: 300px;
+    }
+
+    .project-container h3, .testimonial-container h3, .blog-container h3 {
+      font-size: 26px;
+      margin-bottom: 15px;
+      color: #E0E7FF;
+      transition: color 0.3s;
+    }
+
+    .project-container h3:hover, .testimonial-container h3:hover, .blog-container h3:hover {
+      color: #00FF7F;
+    }
+
+    .testimonial-container p {
+      font-style: italic;
+      margin-bottom: 15px;
+      transition: color 0.3s;
+    }
+
+    .testimonial-container p:hover {
+      color: #00FF7F;
+    }
+
+    .testimonial-container h4 {
+      font-size: 20px;
+      color: #00FFFF;
+    }
+
+    .contact-form, .quote-form, .feedback-form {
+      max-width: 800px;
+      margin: 25px auto;
+    }
+
+    .contact-form input, .contact-form textarea, .quote-form input, .quote-form textarea, .feedback-form input, .feedback-form textarea {
+      width: 100%;
+      padding: 18px;
+      margin: 15px 0;
+      border: 1px solid #4B5563;
+      border-radius: 10px;
+      background: rgba(26, 26, 46, 0.9);
+      color: #E0E7FF;
+      font-size: 20px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .contact-form input:focus, .contact-form textarea:focus, .quote-form input:focus, .quote-form textarea:focus, .feedback-form input:focus, .feedback-form textarea:focus {
+      border-color: #00FFFF;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
+      outline: none;
+    }
+
+    .contact-form button, .quote-form button, .feedback-form button {
+      background: #8A2BE2;
+      color: #E0E7FF;
+      border: none;
+      padding: 18px 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+      animation: pulse 2s infinite;
+    }
+
+    .contact-form button:hover, .quote-form button:hover, .feedback-form button:hover {
+      background: #00FF7F;
+      transform: scale(1.1);
+      box-shadow: 0 0 25px rgba(0, 255, 127, 0.8);
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(26, 26, 46, 0.9), rgba(15, 15, 31, 0.9));
+      border-radius: 12px;
+      margin-bottom: 30px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .stats-container:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+    }
+
+    body.dark-mode .stats-container {
+      background: linear-gradient(135deg, rgba(15, 15, 31, 0.9), rgba(10, 10, 20, 0.9));
+    }
+
+    .stat-item {
+      text-align: center;
+      transition: transform 0.3s;
+      padding: 25px;
+      border-radius: 10px;
+      background: rgba(138, 43, 226, 0.1);
+    }
+
+    .stat-item:hover {
+      transform: scale(1.15);
+    }
+
+    .stat-item img {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 15px;
+      border: 6px solid #00FFFF;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .stat-item img:hover {
+      transform: scale(1.3);
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.8);
+    }
+
+    .stat-item h3 {
+      font-size: 30px;
+      color: #00FFFF;
+      margin-bottom: 10px;
+      transition: color 0.3s;
+    }
+
+    .stat-item h3:hover {
+      color: #E0E7FF;
+    }
+
+    .stat-item p {
+      font-size: 19px;
+      transition: color 0.3s;
+    }
+
+    .stat-item p:hover {
+      color: #00FF7F;
+    }
+
+    #clientMap {
+      height: 500px;
+      border-radius: 12px;
+      margin-top: 30px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.4);
+    }
+
+    .chatbot {
+      position: fixed;
+      bottom: 40px;
+      left: 40px;
+      background: #8A2BE2;
+      color: #E0E7FF;
+      padding: 20px 30px;
+      border-radius: 30px;
+      cursor: pointer;
+      z-index: 1000;
+      transition: transform 0.3s, box-shadow 0.3s;
+      font-weight: 600;
+      font-size: 18px;
+      animation: pulse 2s infinite;
+    }
+
+    .chatbot:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+    }
+
+    .counter {
+      font-size: 40px;
+      color: #00FFFF;
+      transition: color 0.3s;
+    }
+
+    .counter:hover {
+      color: #E0E7FF;
+    }
+
+    footer {
+      background: #1A1A2E;
+      color: #E0E7FF;
+      text-align: center;
+      padding: 60px 25px;
+      margin-top: 100px;
+      border-radius: 20px 20px 0 0;
+      transition: background 0.3s;
+    }
+
+    body.dark-mode footer {
+      background: #0F0F1F;
+    }
+
+    footer a {
+      color: #00FFFF;
+      margin: 0 25px;
+      font-size: 32px;
+      transition: color 0.3s, transform 0.3s;
+    }
+
+    footer a:hover {
+      color: #00FF7F;
+      transform: scale(1.5) rotate(10deg);
+    }
+
+    .social-share {
+      margin: 30px 0;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: rgba(26, 26, 46, 0.9);
+      margin: 10% auto;
+      padding: 50px;
+      width: 80%;
+      max-width: 800px;
+      border-radius: 20px;
+      text-align: center;
+      animation: slideIn 0.5s ease-in-out;
+      transition: transform 0.3s;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content:hover {
+      transform: scale(1.05);
+    }
+
+    body.dark-mode .modal-content {
+      background: rgba(15, 15, 31, 0.9);
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .close {
+      color: #E0E7FF;
+      float: right;
+      font-size: 36px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.3s, transform 0.3s;
+    }
+
+    .close:hover {
+      color: #00FF7F;
+      transform: rotate(90deg);
+    }
+
+    .back-to-top {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      background: #8A2BE2;
+      color: #E0E7FF;
+      border: none;
+      padding: 20px 25px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      transition: background 0.3s, transform 0.3s;
+      font-size: 24px;
+      animation: pulse 2s infinite;
+    }
+
+    .back-to-top:hover {
+      background: #00FF7F;
+      transform: scale(1.4);
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #8A2BE2, #00FFFF, #00FF7F);
+      z-index: 1001;
+      transition: width 0.3s;
+      animation: gradientShift 5s infinite linear;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 400% 50%; }
+    }
+
+    .hero-cta-container {
+      display: flex;
+      gap: 25px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      margin-top: 40px;
+    }
+
+    .hero-stat-item {
+      text-align: center;
+      padding: 20px;
+      background: rgba(138, 43, 226, 0.2);
+      border-radius: 10px;
+      transition: transform 0.3s;
+    }
+
+    .hero-stat-item:hover {
+      transform: scale(1.15);
+    }
+
+    .hero-stat-item h3 {
+      font-size: 34px;
+      color: #00FFFF;
+    }
+
+    .hero-stat-item p {
+      font-size: 18px;
+      color: #E0E7FF;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="chatbot" onclick="openChatbot()">Chat with Us</div>
+  <div class="nav-bar" id="navBar">
+    <div class="logo-container">
+      <svg class="logo" viewBox="0 0 160 60" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#8A2BE2;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#00FFFF;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="160" height="60" rx="12" fill="url(#grad1)" />
+        <text x="20" y="40" font-family="Inter, sans-serif" font-size="28" font-weight="bold" fill="#1A1A2E">We IT</text>
+        <circle cx="140" cy="30" r="12" fill="#1A1A2E" />
+        <path d="M135 25 L145 35 M135 35 L145 25" stroke="#00FFFF" stroke-width="3" />
+      </svg>
+    </div>
+    <ul>
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#caseStudies">Case Studies</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#technologies">Technologies</a></li>
+      <li><a href="#quote">Quote</a></li>
+      <li><a href="#blog">Blog</a></li>
+      <li><a href="#metrics">Metrics</a></li>
+      <li><a href="#awards">Awards</a></li>
+      <li><a href="#clientMap">Clients</a></li>
+      <li><a href="#feedback">Feedback</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">Dark Mode</button></li>
+    </ul>
+  </div>
+  <div class="container">
+    <section id="hero" class="hero-section">
+      <div class="particles" id="particles"></div>
+      <h1>We IT Solutions</h1>
+      <p>Transforming businesses with cutting-edge website development, data science, and innovative IT solutions designed for success.</p>
+      <div class="hero-cta-container">
+        <a href="#quote" class="btn">Get a Quote</a>
+        <a href="#services" class="btn">Discover Services</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <h3>60+</h3>
+          <p>Projects Delivered</p>
+        </div>
+        <div class="hero-stat-item">
+          <h3>25+</h3>
+          <p>Happy Clients</p>
+        </div>
+        <div class="hero-stat-item">
+          <h3>97%</h3>
+          <p>Satisfaction Rate</p>
+        </div>
+      </div>
+    </section>
+    <section id="about" class="section">
+      <h2>About Us</h2>
+      <p>
+        Established in 2023 by Abir Sorowar, Akash Sorowar, and Tanvir Khalid, We IT is a leading technology firm headquartered in Dhaka, Bangladesh. We specialize in delivering world-class solutions in website development, data science, and project management. Our vision is to empower businesses globally with innovative, scalable, and user-centric technology. With a passionate team and a commitment to excellence, we turn your ideas into reality, driving growth and success.
+      </p>
+      <button class="btn" onclick="document.getElementById('aboutModal').style.display='block'">Learn More</button>
+    </section>
+    <section id="services" class="section">
+      <h2>Our Services</h2>
+      <div class="stats-container">
+        <div class="stat-item">
+          <h3>Website Development</h3>
+          <p>Build responsive, modern websites with HTML, CSS, JavaScript, React, and Vue.js for exceptional user experiences.</p>
+        </div>
+        <div class="stat-item">
+          <h3>Data Science Solutions</h3>
+          <p>Harness predictive modeling, data visualization, and machine learning to drive impactful business insights.</p>
+        </div>
+        <div class="stat-item">
+          <h3>Project Fulfillment</h3>
+          <p>Deliver end-to-end projects with precision, ensuring timely execution and superior quality.</p>
+        </div>
+        <div class="stat-item">
+          <h3>Cloud Integration</h3>
+          <p>Deploy secure, scalable cloud solutions using AWS, Azure, and Docker to optimize operations.</p>
+        </div>
+      </div>
+    </section>
+    <section id="projects" class="section">
+      <h2>Our Projects</h2>
+      <div class="project-container">
+        <h3>E-Commerce Platform</h3>
+        <img src="https://images.unsplash.com/photo-1557821555-234e86d7a639?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200&q=80" alt="E-Commerce Platform" />
+        <p>A fully responsive e-commerce site with secure payments, dynamic filtering, and intuitive navigation.</p>
+        <a href="#" class="btn">View Project</a>
+      </div>
+      <div class="project-container">
+        <h3>Sales Dashboard</h3>
+        <img src="https://images.unsplash.com/photo-1551288049-b1f3a0c3f3e1?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200&q=80" alt="Sales Dashboard" />
+        <p>An interactive Streamlit-based dashboard for sales forecasting powered by advanced ML models.</p>
+        <a href="#" class="btn">View Project</a>
+      </div>
+      <div class="project-container">
+        <h3>Healthcare Analytics</h3>
+        <img src="https://images.unsplash.com/photo-1576091160399-1d4c4e3f7c1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200&q=80" alt="Healthcare Analytics" />
+        <p>A data-driven platform for patient data analysis, enhancing efficiency by 15%.</p>
+        <a href="#" class="btn">View Project</a>
+      </div>
+    </section>
+    <section id="caseStudies" class="section">
+      <h2>Case Studies</h2>
+      <div class="project-container">
+        <h3>Retail Analytics</h3>
+        <p>Developed a predictive analytics platform for a retail chain, increasing sales efficiency by 20%.</p>
+        <a href="#" class="btn">Read Case Study</a>
+      </div>
+      <div class="project-container">
+        <h3>Logistics Optimization</h3>
+        <p>Created an ML model to optimize delivery routes, reducing costs by 12% for a logistics firm.</p>
+        <a href="#" class="btn">Read Case Study</a>
+      </div>
+    </section>
+    <section id="testimonials" class="section">
+      <h2>Client Testimonials</h2>
+      <div class="testimonial-container">
+        <p>"We IT transformed our online presence with a stunning, user-friendly website."</p>
+        <h4>- Sarah Johnson, Retail Industry</h4>
+      </div>
+      <div class="testimonial-container">
+        <p>"Their data science expertise provided insights that revolutionized our operations."</p>
+        <h4>- Michael Lee, Logistics Sector</h4>
+      </div>
+      <div class="testimonial-container">
+        <p>"A professional team that delivers innovative solutions on time, every time."</p>
+        <h4>- Priya Sharma, Healthcare Sector</h4>
+      </div>
+    </section>
+    <section id="team" class="section">
+      <h2>Meet Our Team</h2>
+      <p>Our dedicated team combines creativity, technical expertise, and strategic vision to deliver exceptional results.</p>
+      <div class="stats-container">
+        <div class="stat-item">
+          <img src="./Abir.jpg" alt="Abir Sorowar" onerror="this.src='https://via.placeholder.com/180?text=Abir'; this.onerror=null;" />
+          <h3>Abir Sorowar</h3>
+          <p>Data Scientist & Full-Stack Developer crafting innovative websites and data-driven solutions.</p>
+        </div>
+        <div class="stat-item">
+          <img src="./Akash.jpg" alt="Akash Sorowar" onerror="this.src='https://via.placeholder.com/180?text=Akash'; this.onerror=null;" />
+          <h3>Akash Sorowar</h3>
+          <p>Business Analyst & Client Success Manager ensuring projects align with client goals.</p>
+        </div>
+        <div class="stat-item">
+          <img src="./Tanvir.jpg" alt="Tanvir Khalid" onerror="this.src='https://via.placeholder.com/180?text=Tanvir'; this.onerror=null;" />
+          <h3>Tanvir Khalid</h3>
+          <p>Project Manager ensuring seamless project execution and client satisfaction.</p>
+        </div>
+      </div>
+    </section>
+    <section id="technologies" class="section">
+      <h2>Technologies We Use</h2>
+      <ul>
+        <li>Frontend: HTML, CSS, JavaScript, React, Vue.js, Tailwind CSS</li>
+        <li>Backend: Node.js, Python, Django, Flask, Express.js</li>
+        <li>Data Science: Pandas, NumPy, Scikit-learn, TensorFlow, PyTorch</li>
+        <li>DevOps: Git, Docker, Kubernetes, AWS, Azure, CI/CD pipelines</li>
+        <li>Databases: MongoDB, PostgreSQL, MySQL, Redis</li>
+      </ul>
+    </section>
+    <section id="quote" class="section">
+      <h2>Request a Quote</h2>
+      <form class="quote-form" onsubmit="estimateQuote(event)">
+        <input type="text" id="projectType" placeholder="Project Type (e.g., Website, Data Analysis)" required />
+        <input type="number" id="budget" placeholder="Estimated Budget (USD)" required />
+        <textarea id="requirements" placeholder="Project Requirements" rows="6" required></textarea>
+        <button type="submit">Get Quote</button>
+      </form>
+    </section>
+    <section id="blog" class="section">
+      <h2>Blog</h2>
+      <div class="blog-container">
+        <h3>Building Scalable Web Apps</h3>
+        <p>Explore how we use React and Node.js to create robust, scalable web applications.</p>
+        <a href="#" class="btn">Read More</a>
+      </div>
+      <div class="blog-container">
+        <h3>Data Science for Growth</h3>
+        <p>Learn how analytics and ML can drive strategic decisions and boost ROI.</p>
+        <a href="#" class="btn">Read More</a>
+      </div>
+      <div class="blog-container">
+        <h3>Cloud Computing Future</h3>
+        <p>Discover the benefits of cloud integration with AWS and Azure.</p>
+        <a href="#" class="btn">Read More</a>
+      </div>
+    </section>
+    <section id="metrics" class="section">
+      <h2>Success Metrics</h2>
+      <div class="stats-container">
+        <div class="stat-item">
+          <h3 class="counter" data-target="60">0</h3>
+          <p>Projects Completed</p>
+        </div>
+        <div class="stat-item">
+          <h3 class="counter" data-target="25">0</h3>
+          <p>Clients Served</p>
+        </div>
+        <div class="stat-item">
+          <h3 class="counter" data-target="97">0</h3>
+          <p>Client Satisfaction (%)</p>
+        </div>
+        <div class="stat-item">
+          <h3 class="counter" data-target="5">0</h3>
+          <p>Awards Won</p>
+        </div>
+      </div>
+    </section>
+    <section id="awards" class="section">
+      <h2>Awards & Certifications</h2>
+      <ul>
+        <li>AWS Certified Solutions Architect (2024)</li>
+        <li>Google Data Analytics Professional (2023)</li>
+        <li>Best Startup Award, Dhaka Tech Summit (2024)</li>
+        <li>Microsoft Certified: Azure AI Engineer (2024)</li>
+        <li>Top Innovator Award, Bangladesh IT Expo (2025)</li>
+      </ul>
+    </section>
+    <section id="clientMap" class="section">
+      <h2>Our Global Clients</h2>
+      <p>We serve clients worldwide, delivering tailored IT solutions for startups and enterprises.</p>
+      <div id="clientMap"></div>
+    </section>
+    <section id="feedback" class="section">
+      <h2>Share Your Feedback</h2>
+      <p>Your feedback fuels our growth. Let us know how we can serve you better!</p>
+      <form class="feedback-form" onsubmit="submitFeedback(event)">
+        <input type="text" id="feedbackName" placeholder="Your Name" required />
+        <input type="email" id="feedbackEmail" placeholder="Your Email" required />
+        <textarea id="feedbackMessage" placeholder="Your Feedback" rows="6" required></textarea>
+        <button type="submit">Submit Feedback</button>
+      </form>
+    </section>
+    <section id="contact" class="section">
+      <h2>Contact Us</h2>
+      <p>Ready to elevate your business? Connect with us today!</p>
+      <form class="contact-form" onsubmit="handleSubmit(event)">
+        <input type="text" id="name" placeholder="Your Name" required />
+        <input type="email" id="email" placeholder="Your Email" required />
+        <textarea id="message" placeholder="Your Message" rows="6" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+      <div class="social-share">
+        <p>Connect with us:</p>
+        <a href="https://www.linkedin.com/company/weit" target="_blank"><i class="fab fa-linkedin"></i></a>
+        <a href="https://github.com/weit" target="_blank"><i class="fab fa-github"></i></a>
+        <a href="https://twitter.com/weit" target="_blank"><i class="fab fa-twitter"></i></a>
+      </div>
+    </section>
+  </div>
+  <div id="aboutModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="document.getElementById('aboutModal').style.display='none'">&times;</span>
+      <h2>About We IT</h2>
+      <p>
+        Founded in 2023 by Abir Sorowar, Akash Sorowar, and Tanvir Khalid, We IT is a premier IT firm based in Dhaka, Bangladesh. We specialize in website development, data science, and project fulfillment, delivering innovative solutions tailored to client needs. Our team drives digital transformation with creativity, technical expertise, and a passion for excellence.
+      </p>
+    </div>
+  </div>
+  <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+  <footer>
+    <p>Connect with We IT:</p>
+    <a href="https://www.linkedin.com/company/weit" target="_blank"><i class="fab fa-linkedin"></i></a>
+    <a href="https://github.com/weit" target="_blank"><i class="fab fa-github"></i></a>
+    <a href="https://twitter.com/weit" target="_blank"><i class="fab fa-twitter"></i></a>
+    <a href="mailto:info@weit.com"><i class="fas fa-envelope"></i></a>
+    <p>&copy; 2025 We IT Solutions. All rights reserved.</p>
+  </footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Smooth Scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Dark Mode Toggle
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+    }
+
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark-mode');
+    }
+
+    // Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = (scrollTop / docHeight) * 100;
+      document.getElementById('scrollProgress').style.width = scrollPercent + '%';
+    });
+
+    // Back to Top Button
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      backToTop.style.display = window.scrollY > 300 ? 'block' : 'none';
+    });
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Form Submissions
+    function handleSubmit(event) {
+      event.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const message = document.getElementById('message').value;
+      if (name && email && message) {
+        alert('Message sent successfully! Our team will reach out soon.');
+        document.querySelector('.contact-form').reset();
+      } else {
+        alert('Please fill in all fields.');
+      }
+    }
+
+    function estimateQuote(event) {
+      event.preventDefault();
+      const projectType = document.getElementById('projectType').value;
+      const budget = document.getElementById('budget').value;
+      const requirements = document.getElementById('requirements').value;
+      if (projectType && budget && requirements) {
+        alert(`Quote Estimate for ${projectType}: Starting at $${budget}. We'll send a detailed proposal!`);
+        document.querySelector('.quote-form').reset();
+      } else {
+        alert('Please fill in all fields.');
+      }
+    }
+
+    function submitFeedback(event) {
+      event.preventDefault();
+      const name = document.getElementById('feedbackName').value;
+      const email = document.getElementById('feedbackEmail').value;
+      const message = document.getElementById('feedbackMessage').value;
+      if (name && email && message) {
+        alert('Thank you for your feedback! We appreciate your input.');
+        document.querySelector('.feedback-form').reset();
+      } else {
+        alert('Please fill in all fields.');
+      }
+    }
+
+    // Chatbot Placeholder
+    function openChatbot() {
+      alert('Chatbot coming soon! Please use the contact form or email us at info@weit.com.');
+    }
+
+    // Close Modal
+    window.onclick = function(event) {
+      const modals = document.querySelectorAll('.modal');
+      modals.forEach(modal => {
+        if (event.target == modal) {
+          modal.style.display = 'none';
+        }
+      });
+    }
+
+    // Section Animations with Parallax
+    const sections = document.querySelectorAll('.section, .hero-section');
+    const observerOptions = {
+      threshold: 0.2
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = 1;
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(section => {
+      section.style.opacity = 0;
+      section.style.transform = 'translateY(40px)';
+      section.style.transition = 'opacity 0.7s, transform 0.7s';
+      observer.observe(section);
+    });
+
+    // Parallax Effect
+    window.addEventListener('scroll', () => {
+      sections.forEach(section => {
+        const top = section.getBoundingClientRect().top;
+        if (top < window.innerHeight && top > -section.offsetHeight) {
+          const offset = top * 0.2;
+          section.style.backgroundPositionY = `${offset}px`;
+        }
+      });
+    });
+
+    // Counter Animation
+    const counters = document.querySelectorAll('.counter');
+    const speed = 200;
+
+    counters.forEach(counter => {
+      const updateCount = () => {
+        const target = +counter.getAttribute('data-target');
+        const count = +counter.innerText;
+        const inc = target / speed;
+        if (count < target) {
+          counter.innerText = Math.ceil(count + inc);
+          setTimeout(updateCount, 20);
+        } else {
+          counter.innerText = target;
+        }
+      };
+      const section = counter.closest('section');
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          updateCount();
+          observer.unobserve(section);
+        }
+      }, { threshold: 0.5 });
+      observer.observe(section);
+    });
+
+    // Client Map
+    const map = L.map('clientMap').setView([23.6850, 90.3563], 4);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    L.marker([23.8103, 90.4125]).addTo(map).bindPopup('Client: Retail Industry, Dhaka').openPopup();
+    L.marker([22.3569, 91.7832]).addTo(map).bindPopup('Client: Logistics Sector, Chittagong');
+    L.marker([51.5074, -0.1278]).addTo(map).bindPopup('Client: Tech Startup, London');
+    L.marker([40.7128, -74.0060]).addTo(map).bindPopup('Client: E-Commerce, New York');
+
+    // Active Nav Link
+    const navLinks = document.querySelectorAll('.nav-bar ul li a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        if (window.scrollY >= sectionTop - 60) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href').substring(1) === current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // Vanilla Tilt for Interactive Elements
+    VanillaTilt.init(document.querySelectorAll('.project-container, .testimonial-container, .blog-container, .stat-item'), {
+      max: 20,
+      speed: 400,
+      glare: true,
+      'max-glare': 0.6
+    });
+
+    // Particle Animation for Hero Section
+    function createParticles() {
+      const particleContainer = document.getElementById('particles');
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        particle.style.width = `${Math.random() * 5 + 2}px`;
+        particle.style.height = particle.style.width;
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 10}s`;
+        particleContainer.appendChild(particle);
+      }
+    }
+
+    createParticles();
+  </script>
+</body>
+</html>
